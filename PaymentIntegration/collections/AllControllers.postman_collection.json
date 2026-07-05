@@ -1,0 +1,119 @@
+{
+  "info": {
+    "name": "PaymentIntegration - All Controllers",
+    "_postman_id": "c6a2f9b0-1111-4d2a-9abc-9876543210ab",
+    "description": "Collection covering OrderController, PaymentController and PaymentResponseController",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@example.com\",\n  \"contact\": \"9876543210\",\n  \"amount\": 5000,\n  \"name\": \"John Doe\",\n  \"address\": \"123 Main St, Anytown\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/orders", "host": ["{{baseUrl}}"], "path": ["orders"] },
+            "description": "Create a new order"
+          },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status is 200', function () { pm.response.to.have.status(200); });" ] } } ]
+        },
+        {
+          "name": "Get All Orders",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/orders", "host": ["{{baseUrl}}"], "path": ["orders"] },
+            "description": "Retrieve all orders"
+          },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status is 200', function () { pm.response.to.have.status(200); });" ] } } ]
+        },
+        {
+          "name": "Get Order By Id",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/orders/:id", "host": ["{{baseUrl}}"], "path": ["orders"," :id"], "variable": [ { "key": "id", "value": "1" } ] },
+            "description": "Get order by id (set path variable 'id')"
+          },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status is 200 or 404', function () { pm.expect(pm.response.code).to.be.oneOf([200,404]); });" ] } } ]
+        },
+        {
+          "name": "Update Order Status",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"orderId\": 1,\n  \"status\": \"SUCCESS\"\n}" },
+            "url": { "raw": "{{baseUrl}}/orders/status", "host": ["{{baseUrl}}"], "path": ["orders","status"] },
+            "description": "Update status of an order. 'status' should be one of PENDING, SUCCESS, COMPLETED"
+          },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status is 200 or 404', function () { pm.expect(pm.response.code).to.be.oneOf([200,404]); });" ] } } ]
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "Create Payment Link",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"customer@example.com\",\n  \"contact\": \"9876543210\",\n  \"amount\": 5000,\n  \"name\": \"John Doe\",\n  \"address\": \"123 Main St, Anytown\"\n}" },
+            "url": { "raw": "{{baseUrl}}/payments/create", "host": ["{{baseUrl}}"], "path": ["payments","create"] },
+            "description": "Create a payment link using Orders payload"
+          },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status is 200', function () { pm.response.to.have.status(200); });", "try { var json = pm.response.json(); pm.test('Response contains id', function () { pm.expect(json).to.have.property('id'); }); } catch (e) { /* ignore parse errors */ }" ] } } ]
+        }
+      ]
+    },
+    {
+      "name": "Payment Responses",
+      "item": [
+        {
+          "name": "Create Payment Response",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"orderId\": 1,\n  \"paymentId\": \"pay_ABC123\",\n  \"paymentLinkId\": \"plink_ABC\",\n  \"paymentStatus\": \"SUCCESS\",\n  \"paymentSignature\": \"signature\"\n}" },
+            "url": { "raw": "{{baseUrl}}/payments/response", "host": ["{{baseUrl}}"], "path": ["payments","response"] },
+            "description": "Save payment response details"
+          },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status is 201', function () { pm.response.to.have.status(201); });" ] } } ]
+        },
+        {
+          "name": "Get All Payment Responses",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/payments/response", "host": ["{{baseUrl}}"], "path": ["payments","response"] }, "description": "Retrieve all saved payment responses" },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status is 200', function () { pm.response.to.have.status(200); });" ] } } ]
+        },
+        {
+          "name": "Get Payment Response By OrderId",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/payments/response/order/:orderId", "host": ["{{baseUrl}}"], "path": ["payments","response","order",":orderId"], "variable": [ { "key": "orderId", "value": "1" } ] },
+            "description": "Get payment response by orderId (set path variable 'orderId')"
+          },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status is 200 or 404', function () { pm.expect(pm.response.code).to.be.oneOf([200,404]); });" ] } } ]
+        },
+        {
+          "name": "Get Payment Response By PaymentId",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/payments/response/payment/:paymentId", "host": ["{{baseUrl}}"], "path": ["payments","response","payment",":paymentId"], "variable": [ { "key": "paymentId", "value": "pay_ABC123" } ] },
+            "description": "Get payment response by paymentId (set path variable 'paymentId')"
+          },
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "pm.test('Status is 200 or 404', function () { pm.expect(pm.response.code).to.be.oneOf([200,404]); });" ] } } ]
+        }
+      ]
+    }
+  ],
+  "event": [],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8087" }
+  ]
+}

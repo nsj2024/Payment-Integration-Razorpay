@@ -1,0 +1,53 @@
+{
+  "info": {
+    "name": "PaymentController",
+    "_postman_id": "b1f3d7a8-0000-4a1b-9f2d-abcdef012345",
+    "description": "Postman collection for PaymentController endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create Payment Link",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"customer@example.com\",\n  \"contact\": \"9876543210\",\n  \"amount\": 5000,\n  \"name\": \"John Doe\",\n  \"address\": \"123 Main St, Anytown\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8087/payments/create",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8087",
+          "path": [
+            "payments",
+            "create"
+          ]
+        },
+        "description": "Creates a payment link by sending an Orders JSON payload. The application runs on port 8087 as configured in application.properties."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "var json = pm.response.json();",
+              "pm.test('Response contains id', function () { pm.expect(json).to.have.property('id'); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    }
+  ]
+}
